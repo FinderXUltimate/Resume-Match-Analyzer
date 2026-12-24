@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fa">
+  <meta name="description" content="AI resume matching, job discovery and application tracking in one workspace.">
+  <title>Resume Match Analyzer — Career workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Careerly home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>career<span class="brand-light">ly</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-view="analyzer"><span class="nav-icon">✧</span> Resume analyzer</button>
+        <button class="nav-item" data-view="jobs"><span class="nav-icon">⌕</span> Find jobs <span class="nav-count" id="jobNavCount">0</span></button>
+        <button class="nav-item" data-view="tracker"><span class="nav-icon">▤</span> Application tracker</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-orb">✦</div>
+          <strong>Your next move starts here.</strong>
+          <p>Turn your experience into your next opportunity.</p>
+          <button class="text-button" data-view="analyzer">Analyze my CV <span>↗</span></button>
+        </div>
+        <div class="profile">
+          <div class="avatar">JD</div>
+          <div><strong>My workspace</strong><small>Personal career hub</small></div>
+          <span class="more">···</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Overview</strong></div>
+        <div class="top-actions">
+          <span class="live-indicator"><i></i> Workspace active</span>
+          <button class="icon-button" id="refreshAll" title="Refresh jobs">↻</button>
+          <div class="avatar avatar-small">JD</div>
+        </div>
+      </header>
+
+      <section class="page active" id="view-overview">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR CAREER STARTS HERE</div><h1>Good to see you<span class="accent-dot">.</span></h1><p class="subhead">A clearer path from your current skills to your next opportunity.</p></div>
+          <button class="primary-button" data-view="analyzer">＋ Analyze a resume</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Saved opportunities</span><span class="stat-icon lavender">♡</span></div><div class="stat-value" id="statSaved">0</div><div class="stat-foot">Roles worth a closer look</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Applications in progress</span><span class="stat-icon mint">↗</span></div><div class="stat-value" id="statApplied">0</div><div class="stat-foot">Applied and interview stages</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Latest match score</span><span class="stat-icon peach">✧</span></div><div class="stat-value"><span id="statScore">—</span><small id="scoreSuffix"></small></div><div class="stat-foot" id="scoreFoot">Analyze your resume to begin</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Roles discovered</span><span class="stat-icon blue">⌕</span></div><div class="stat-value" id="statJobs">0</div><div class="stat-foot">From your latest search</div></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel analyzer-panel">
+            <div class="panel-heading"><div><span class="eyebrow">AI-POWERED INSIGHT</span><h2>Know your resume strength</h2><p>Understand how your experience aligns with the roles you want.</p></div><span class="sparkle">✧</span></div>
+            <div class="analyzer-preview">
+              <div class="preview-ring"><div><strong id="previewScore">—</strong><small>out of 100</small></div></div>
+              <div class="preview-copy"><strong id="previewRole">Your next role is waiting</strong><p id="previewSummary">Upload your CV and add a job description to get a tailored match report.</p><button class="inline-link" data-view="analyzer">Open resume analyzer <span>→</span></button></div>
+            </div>
+            <div class="panel-divider"></div>
+            <div class="mini-feature-row"><span class="feature-icon">✦</span><div><strong>Actionable recommendations</strong><small>Get focused suggestions to improve your CV.</small></div><span class="arrow">↗</span></div>
+          </article>
+
+          <article class="panel quick-search">
+            <div class="panel-heading"><div><span class="eyebrow">DISCOVER OPPORTUNITIES</span><h2>Find your next role</h2><p>Search listings that match your career direction.</p></div></div>
+            <form id="quickSearchForm" class="search-form">
+              <label>Job title or keyword<input id="quickQuery" placeholder="e.g. Project Coordinator" required></label>
+              <label>Location<div class="input-with-action"><input id="quickLocation" value="Abu Dhabi, UAE" placeholder="City, country"><button type="button" id="detectLocation" title="Use my location">◎</button></div></label>
+              <button class="primary-button full" type="submit">Search opportunities <span>→</span></button>
+            </form>
+            <div class="search-note"><span class="pulse-dot"></span> Job results can refresh every 10 minutes while this page is open.</div>
+          </article>
+        </div>
+
+        <article class="panel recent-panel">
+          <div class="section-heading"><div><span class="eyebrow">YOUR PIPELINE</span><h2>Recent opportunities</h2></div><button class="inline-link" data-view="tracker">View tracker →</button></div>
+          <div id="recentJobs" class="recent-list empty-state"><div class="empty-icon">⌕</div><strong>Your next opportunity will show up here</strong><p>Search for a role and save listings to build your pipeline.</p></div>
+        </article>
+      </section>
+
+      <section class="page" id="view-analyzer">
+        <div class="page-heading"><div><span class="eyebrow">CAREER INTELLIGENCE</span><h1>Resume analyzer<span class="accent-dot">.</span></h1><p class="subhead">Get a practical view of how your CV aligns with your target role.</p></div></div>
+        <div class="analyzer-layout">
+          <article class="panel input-panel">
+            <div class="panel-title"><span class="step-number">01</span><div><h2>Add your resume</h2><p>Upload a PDF, DOCX or TXT file, or paste your resume text.</p></div></div>
+            <label class="dropzone" id="dropzone">
+              <input type="file" id="resumeFile" accept=".pdf,.docx,.txt">
+              <span class="upload-icon">↑</span><strong>Drop your resume here</strong><small>or <u>browse files</u> · PDF, DOCX, TXT · max 8 MB</small>
+              <span class="file-name" id="fileName">No file selected</span>
+            </label>
+            <div class="or-divider"><span>OR PASTE RESUME TEXT</span></div>
+            <textarea id="resumeText" class="resume-textarea" placeholder="Paste your resume here — include your experience, skills, education and achievements..."></textarea>
+            <div class="field-meta"><span>Keep personal details private where possible.</span><span id="charCount">0 characters</span></div>
+            <div class="panel-divider"></div>
+            <div class="panel-title"><span class="step-number">02</span><div><h2>Add a job description <em>optional</em></h2><p>Compare your CV against a specific opportunity.</p></div></div>
+            <textarea id="jobDescription" class="jd-textarea" placeholder="Paste the job description here for a more accurate match score..."></textarea>
+            <button class="primary-button full analyze-button" id="analyzeButton"><span>✧</span> Analyze my resume</button>
+            <p class="privacy-note">Your resume is sent to your configured Claude API for analysis. It is not stored by this app's server.</p>
+          </article>
+          <article class="panel result-panel" id="analysisPanel">
+            <div class="result-empty"><div class="result-art"><span>✧</span><i></i><b></b></div><h2>Your insights will appear here</h2><p>Run an analysis to see your match score, relevant skills and practical next steps.</p><div class="result-checks"><span>✓ Match score</span><span>✓ Skills breakdown</span><span>✓ Improvement plan</span></div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="view-jobs">
+        <div class="page-heading"><div><span class="eyebrow">LIVE JOB DISCOVERY</span><h1>Find opportunities<span class="accent-dot">.</span></h1><p class="subhead">Search by role and location, then save the opportunities that matter.</p></div><div class="refresh-status" id="refreshStatus"><i></i> Auto-refresh off</div></div>
+        <article class="panel job-search-panel">
+          <form id="jobSearchForm" class="job-search-form">
+            <label>Role, title or keyword<input id="jobQuery" placeholder="e.g. IT Administrator, Business Analyst" required></label>
+            <label>Location<div class="input-with-action"><input id="jobLocation" value="Abu Dhabi, UAE" placeholder="City, country"><button type="button" id="detectLocationJobs" title="Use my location">◎</button></div></label>
+            <label class="limit-label">Results<select id="jobLimit"><option value="10">10 jobs</option><option value="20" selected>20 jobs</option><option value="30">30 jobs</option></select></label>
+            <button class="primary-button" type="submit">Search jobs <span>→</span></button>
+          </form>
+          <div class="job-toolbar"><span id="jobResultLabel">Search for jobs to see matching listings.</span><label class="toggle-label"><input type="checkbox" id="autoRefresh"><span class="toggle"></span> Refresh every 10 min</label></div>
+        </article>
+        <div class="job-results" id="jobResults"><div class="large-empty"><div class="empty-icon">⌕</div><h2>Make your next move</h2><p>Search for a job title and location to discover relevant listings.</p></div></div>
+      </section>
+
+      <section class="page" id="view-tracker">
+        <div class="page-heading"><div><span class="eyebrow">STAY ON TOP OF YOUR SEARCH</span><h1>Application tracker<span class="accent-dot">.</span></h1><p class="subhead">A simple, focused board for every opportunity you want to pursue.</p></div></div>
+        <div class="board" id="trackerBoard">
+          <section class="board-column"><div class="column-heading"><span class="column-dot saved-dot"></span><strong>Saved</strong><span id="savedCount">0</span></div><div class="board-cards" id="savedColumn"></div></section>
+          <section class="board-column"><div class="column-heading"><span class="column-dot applied-dot"></span><strong>Applied</strong><span id="appliedCount">0</span></div><div class="board-cards" id="appliedColumn"></div></section>
+          <section class="board-column"><div class="column-heading"><span class="column-dot interview-dot"></span><strong>Interview</strong><span id="interviewCount">0</span></div><div class="board-cards" id="interviewColumn"></div></section>
+        </div>
+      </section>
+
+      <footer class="footer"><span>Careerly · Resume Match Analyzer</span><span>Make your next move with clarity.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
